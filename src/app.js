@@ -1,43 +1,37 @@
 import express from "express";
 import { ObjectId } from "mongodb";
 import cors from "cors";
-import dotenv from "dotenv";
-import config from "./config/env";
 import { collections } from "./config/db";
 
-dotenv.config();
 const app = express();
 app.use(express.json());
 app.use(cors());
-const port = config.port;
 
-// await connectToMongoDB();
-
-const categoriesCollection = collections.categories();
-const brandsCollection = collections.brands();
-const productsCollection = collections.products();
-const cartCollection = collections.cart();
-const couponCollection = collections.coupons();
-const ordersCollection = collections.orders();
+const categoriesCollection = collections.categories;
+const brandsCollection = collections.brands;
+const productsCollection = collections.products;
+const cartCollection = collections.cart;
+const couponCollection = collections.coupons;
+const ordersCollection = collections.orders;
 
 app.get("/categories", async (req, res) => {
-  const allCategories = await categoriesCollection.find().toArray();
+  const allCategories = await categoriesCollection().find().toArray();
   res.json(allCategories);
 });
 
 app.get("/brands", async (req, res) => {
-  const allbrands = await brandsCollection.find().toArray();
+  const allbrands = await brandsCollection().find().toArray();
   res.json(allbrands);
 });
 
 app.get("/products", async (req, res) => {
-  const allProducts = await productsCollection.find().toArray();
+  const allProducts = await productsCollection().find().toArray();
   res.json(allProducts);
 });
 
 app.get("/products/:id", async (req, res) => {
   const id = req.params.id;
-  const product = await productsCollection
+  const product = await productsCollection()
     .find({ _id: new ObjectId(id) })
     .toArray();
   res.json(product);
@@ -47,7 +41,7 @@ app.post("/products/cart", async (req, res) => {
   try {
     const { userId, quantity, productId, productName, productPrice } = req.body;
 
-    const existingProduct = await cartCollection.findOne({
+    const existingProduct = await cartCollection().findOne({
       userId: new ObjectId(userId),
       productId: new ObjectId(productId),
     });
@@ -55,7 +49,7 @@ app.post("/products/cart", async (req, res) => {
     let cart;
 
     if (!existingProduct) {
-      cart = await cartCollection.insertOne({
+      cart = await cartCollection().insertOne({
         userId: new ObjectId(userId),
         productId: new ObjectId(productId),
         quantity,
@@ -64,7 +58,7 @@ app.post("/products/cart", async (req, res) => {
         updatedAt: new Date(),
       });
     } else {
-      cart = await cartCollection.updateOne(
+      cart = await cartCollection().updateOne(
         { userId: new ObjectId(userId), productId: new ObjectId(productId) },
         { $inc: { quantity: 1 }, $set: { updatedAt: new Date() } },
       );
@@ -83,13 +77,13 @@ app.post("/products/cart", async (req, res) => {
 });
 
 app.get("/cart", async (req, res) => {
-  const cartItems = await cartCollection.find().toArray();
+  const cartItems = await cartCollection().find().toArray();
   res.json(cartItems);
 });
 
 app.get("/cart/:id", async (req, res) => {
   const id = req.params.id;
-  const cartProduct = await cartCollection
+  const cartProduct = await cartCollection()
     .find({ userId: new ObjectId(id) })
     .toArray();
 
@@ -119,21 +113,21 @@ app.patch("/cart/:userid/:cartItemId", async (req, res) => {
 
     // Set quantity update condition
     if (action === "increase") {
-      await cartCollection.updateOne(filter, {
+      await cartCollection().updateOne(filter, {
         $inc: { quantity: 1 },
         $set: { updatedAt: new Date() },
       });
     } else {
       filter.quantity = { $gt: 1 };
 
-      await cartCollection.updateOne(filter, {
+      await cartCollection().updateOne(filter, {
         $inc: { quantity: -1 },
         $set: { updatedAt: new Date() },
       });
     }
 
     // Get updated cart item
-    const updatedCart = await cartCollection.findOne({
+    const updatedCart = await cartCollection().findOne({
       _id: new ObjectId(cartItemId),
       userId: new ObjectId(userid),
     });
@@ -169,7 +163,7 @@ app.get("/cart/:id", async (req, res) => {
       });
     }
 
-    const cartProduct = await cartCollection
+    const cartProduct = await cartCollection()
       .find({ userId: new ObjectId(id) })
       .toArray();
 
@@ -199,7 +193,7 @@ app.get("/coupons/verify/:codes", async (req, res) => {
       });
     }
 
-    const coupon = await couponCollection.findOne({
+    const coupon = await couponCollection().findOne({
       code,
       isActive: true,
     });
@@ -239,7 +233,7 @@ app.post("/orders", async (req, res) => {
       total,
     } = req.body;
 
-    const cartItems = await cartCollection
+    const cartItems = await cartCollection()
       .find({ userId: new ObjectId(userId) })
       .toArray();
 
@@ -250,7 +244,7 @@ app.post("/orders", async (req, res) => {
       });
     }
 
-    const order = await ordersCollection.insertOne({
+    const order = await ordersCollection().insertOne({
       userId: new ObjectId(userId),
       customer,
       paymentMethod,
@@ -264,7 +258,7 @@ app.post("/orders", async (req, res) => {
     });
 
     //* 5. Empty the user's cart
-    await cartCollection.deleteMany({ userId: new ObjectId(userId) });
+    await cartCollection().deleteMany({ userId: new ObjectId(userId) });
 
     res.status(201).json({
       success: true,
@@ -283,7 +277,7 @@ app.get("/orders/:userId", async (req, res) => {
   try {
     const { userId } = req.params;
 
-    const orders = await ordersCollection
+    const orders = await ordersCollection()
       .find({ userId: new ObjectId(userId) })
       .sort({ createdAt: -1 })
       .toArray();
