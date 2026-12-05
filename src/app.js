@@ -1,34 +1,24 @@
 import express from "express";
-import { Db, MongoClient, ObjectId } from "mongodb";
+import { ObjectId } from "mongodb";
 import cors from "cors";
 import dotenv from "dotenv";
+import config from "./config/env";
+import { collections } from "./config/db";
 
 dotenv.config();
 const app = express();
 app.use(express.json());
 app.use(cors());
-const port = process.env.PORT || 8000;
-const uri = process.env.MONGO_URI;
-const client = new MongoClient(uri);
+const port = config.port;
 
-async function connectToMongoDB() {
-  try {
-    await client.connect();
-    console.log("You successfully connected to MongoDB!");
-  } catch (error) {
-    console.error("MongoDB connection failed ", error?.message);
-    throw error;
-  }
-}
+// await connectToMongoDB();
 
-await connectToMongoDB();
-const db = client.db("electro_db");
-const categoriesCollection = db.collection("categories");
-const brandsCollection = db.collection("brands");
-const productsCollection = db.collection("products");
-const cartCollection = db.collection("cart");
-const couponCollection = db.collection("coupons");
-const ordersCollection = db.collection("orders");
+const categoriesCollection = collections.categories();
+const brandsCollection = collections.brands();
+const productsCollection = collections.products();
+const cartCollection = collections.cart();
+const couponCollection = collections.coupons();
+const ordersCollection = collections.orders();
 
 app.get("/categories", async (req, res) => {
   const allCategories = await categoriesCollection.find().toArray();
@@ -274,7 +264,7 @@ app.post("/orders", async (req, res) => {
     });
 
     //* 5. Empty the user's cart
-     await cartCollection.deleteMany({ userId: new ObjectId(userId) });
+    await cartCollection.deleteMany({ userId: new ObjectId(userId) });
 
     res.status(201).json({
       success: true,
@@ -311,9 +301,10 @@ app.get("/orders/:userId", async (req, res) => {
 });
 
 app.get("/", (req, res) => {
-  res.send("Hello World!");
+  res.status(200).json({
+    success: true,
+    message: "This is root route",
+    author: "Md. Sazidul Islam",
+  });
 });
-
-app.listen(port, () => {
-  console.log(`Example app listening on port ${port}`);
-});
+export default app;
