@@ -2,6 +2,7 @@ import express from "express";
 import { ObjectId } from "mongodb";
 import cors from "cors";
 import { collections } from "./config/db";
+import { authRoute } from "./modules/auth/auth.route";
 
 const app = express();
 app.use(express.json());
@@ -13,6 +14,8 @@ const productsCollection = collections.products;
 const cartCollection = collections.cart;
 const couponCollection = collections.coupons;
 const ordersCollection = collections.orders;
+
+app.use("/api/v1/auth/signup", authRoute)
 
 app.get("/categories", async (req, res) => {
   const allCategories = await categoriesCollection().find().toArray();
