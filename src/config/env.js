@@ -5,8 +5,9 @@ dotenv.config({
   path: path.join(process.cwd(), ".env"),
 });
 
-const config = { 
-    port: process.env.PORT || 8000,
-    connection_string: process.env.MONGO_URI
-}
-export default config
+const config = {
+  port: process.env.PORT || 8000,
+  connection_string: process.env.MONGO_URI,
+  expiresIn: process.env.expiresIn,
+};
+export default config;
