@@ -7,7 +7,6 @@ const signUp = async (req, res) => {
     // check if the user exists with this email
     const existingUser = await authRepository.findUser(email);
     if (existingUser) {
-      console.log("existingUser ",existingUser);
       throw new Error("User already exists"); 
     }
     const plainPassword = password;

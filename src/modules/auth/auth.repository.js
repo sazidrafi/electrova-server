@@ -1,14 +1,15 @@
-import { ObjectId } from "mongodb";
 import { collections } from "../../config/db";
 
-const findUser = async (email) => {};
+const findUser = async (email) => {
+  const usersCollection = collections.users;
+  const existingUser = await usersCollection().findOne({ email });
+  // existingUser == null if user not exists
+  return existingUser;
+};
 
 const createUser = async (name, email, role, hashedPassword) => {
-  console.log("createUser called");
-
   const usersCollection = collections.users;
   let user = {
-    userId: new ObjectId(),
     name,
     email,
     role,
@@ -16,19 +17,19 @@ const createUser = async (name, email, role, hashedPassword) => {
     createdAt: new Date(),
     updatedAt: new Date(),
   };
-
   const userRes = await usersCollection().insertOne(user);
   // userRes: acknowledged, insertedId
-
-  const result = {
-    _id: user.userId,
+  if (!userRes.acknowledged) {
+    throw new Error("Failed to create user");
+  }
+  return {
+    _id: userRes.insertedId,
     name,
     email,
     role,
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
   };
-  return result;
 };
 
 export const authRepository = {
