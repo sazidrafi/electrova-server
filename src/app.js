@@ -15,7 +15,7 @@ const cartCollection = collections.cart;
 const couponCollection = collections.coupons;
 const ordersCollection = collections.orders;
 
-app.use("/api/v1/auth/signup", authRoute)
+app.use("/api/v1/auth", authRoute)
 
 app.get("/categories", async (req, res) => {
   const allCategories = await categoriesCollection().find().toArray();
