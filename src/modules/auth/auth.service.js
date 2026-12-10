@@ -1,28 +1,29 @@
 import bcrypt from "bcrypt";
 import { authRepository } from "./auth.repository";
 
-const signUp = async (req, res) => {
-  const { name, email, role, password } = req.body;
-  try {
-    // check if the user exists with this email
-    const existingUser = await authRepository.findUser(email);
-    if (existingUser) {
-      throw new Error("User already exists"); 
-    }
-    const plainPassword = password;
-    const saltRounds = 10;
-    const hashedPassword = await bcrypt.hash(plainPassword, saltRounds);
-    const result = await authRepository.createUser(
-      name,
-      email,
-      role,
-      hashedPassword,
-    );
-    return result;
-  } catch (error) {
-    res.status(409).json({
+const signUp = async ({ name, email, password }) => {
+  const saltRounds = 10;
+  // check if the user exists with this email
+  const trimmedEmail = email.trim().toLocaleLowerCase();
+  const existingUser = await authRepository.findUser(trimmedEmail);
+  if (existingUser) {
+    return res.status(409).json({
       success: false,
       message: "email already registered",
+    });
+  }
+  try {    
+    const hashedPassword = await bcrypt.hash(password, saltRounds);
+    return await authRepository.createUser(
+      name,
+      trimmedEmail,
+      "user",
+      hashedPassword,
+    );
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
     });
   }
 };
