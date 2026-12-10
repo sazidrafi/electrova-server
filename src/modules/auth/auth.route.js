@@ -3,7 +3,7 @@ import { authController } from "./auth.controller";
 
 const router = Router();
 
-//* POST /api/v1/auth/signup
-router.post("/", authController.signUp)
+//* POST /api/v1/auth
+router.post("/signup", authController.signUp)
 
 export const authRoute = router;
