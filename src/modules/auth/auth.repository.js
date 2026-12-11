@@ -1,38 +1,37 @@
 import { collections } from "../../config/db";
 
-const findUser = async (email) => {
+const isUserExists = async (email) => {
   const usersCollection = collections.users;
   const existingUser = await usersCollection().findOne({ email });
-  // existingUser == null if user not exists
-  return existingUser;
+  // existingUser = null if user not exists
+  {
+    return existingUser === null ? false : true;
+  }
 };
 
 const createUser = async (name, email, role, hashedPassword) => {
   const usersCollection = collections.users;
-  let user = {
+  const now = new Date();
+  const userRes = await usersCollection().insertOne({
     name,
     email,
     role,
     hashedPassword,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  };
-  const userRes = await usersCollection().insertOne(user);
+    createdAt: now,
+    updatedAt: now,
+  });
   // userRes: acknowledged, insertedId
-  if (!userRes.acknowledged) {
-    throw new Error("Failed to create user");
-  }
   return {
     _id: userRes.insertedId,
     name,
     email,
     role,
-    createdAt: user.createdAt,
-    updatedAt: user.updatedAt,
+    createdAt: now,
+    updatedAt: now,
   };
 };
 
 export const authRepository = {
-  findUser,
+  isUserExists,
   createUser,
 };

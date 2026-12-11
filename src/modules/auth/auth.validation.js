@@ -9,7 +9,7 @@ const validateSignUpInfo = (name, email, password ) => {
   }
   if (
     typeof email !== "string" ||
-    !EMAIL_REGEX.test(email.trim().toLocaleLowerCase())
+    !EMAIL_REGEX.test(email.trim().toLowerCase())
   ) {
     return {
       error: true,
