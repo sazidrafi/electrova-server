@@ -4,6 +4,7 @@ import cors from "cors";
 import { collections } from "./config/db";
 import { authRoute } from "./modules/auth/auth.route";
 import globalErrorHandler from "./middleware/globalErrorHandler";
+import notFoundHandler from "./utils/notFoundHandler";
 
 const app = express();
 app.use(express.json());
@@ -297,6 +298,8 @@ app.get("/orders/:userId", async (req, res) => {
     });
   }
 });
+
+app.use(notFoundHandler)
 
 app.use(globalErrorHandler);
 

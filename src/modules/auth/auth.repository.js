@@ -9,6 +9,12 @@ const isUserExists = async (email) => {
   }
 };
 
+const findUser = async (email) => {
+  const usersCollection = collections.users;
+  const user = await usersCollection().findOne({ email });
+  return user ?? null;
+};
+
 const createUser = async (name, email, role, hashedPassword) => {
   const usersCollection = collections.users;
   const now = new Date();
@@ -34,4 +40,5 @@ const createUser = async (name, email, role, hashedPassword) => {
 export const authRepository = {
   isUserExists,
   createUser,
+  findUser,
 };
