@@ -3,6 +3,7 @@ import { ObjectId } from "mongodb";
 import cors from "cors";
 import { collections } from "./config/db";
 import { authRoute } from "./modules/auth/auth.route";
+import globalErrorHandler from "./middleware/globalErrorHandler";
 
 const app = express();
 app.use(express.json());
@@ -15,7 +16,7 @@ const cartCollection = collections.cart;
 const couponCollection = collections.coupons;
 const ordersCollection = collections.orders;
 
-app.use("/api/v1/auth", authRoute)
+app.use("/api/v1/auth", authRoute);
 
 app.get("/categories", async (req, res) => {
   const allCategories = await categoriesCollection().find().toArray();
@@ -296,6 +297,8 @@ app.get("/orders/:userId", async (req, res) => {
     });
   }
 });
+
+app.use(globalErrorHandler);
 
 app.get("/", (req, res) => {
   res.status(200).json({
