@@ -20,13 +20,8 @@ const getProductById = async (id) => {
   return product;
 };
 
-const addToCart = async ({
-  userId,
-  quantity,
-  productId,
-  productName,
-  productPrice,
-}) => {
+const addToCart = async (payload) => {
+  const { userId, quantity, productId, productName, productPrice } = payload;
   const filter = {
     userId: new ObjectId(userId),
     productId: new ObjectId(productId),
