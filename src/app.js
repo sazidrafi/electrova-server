@@ -4,6 +4,8 @@ import cors from "cors";
 import { collections } from "./config/db";
 import { authRoute } from "./modules/auth/auth.route";
 import globalErrorHandler from "./middleware/globalErrorHandler";
+import notFoundHandler from "./utils/notFoundHandler";
+import { productRoute } from "./modules/product/product.route";
 
 const app = express();
 app.use(express.json());
@@ -18,6 +20,8 @@ const ordersCollection = collections.orders;
 
 app.use("/api/v1/auth", authRoute);
 
+app.use("/api/v1/products", productRoute);
+
 app.get("/categories", async (req, res) => {
   const allCategories = await categoriesCollection().find().toArray();
   res.json(allCategories);
@@ -26,58 +30,6 @@ app.get("/categories", async (req, res) => {
 app.get("/brands", async (req, res) => {
   const allbrands = await brandsCollection().find().toArray();
   res.json(allbrands);
-});
-
-app.get("/products", async (req, res) => {
-  const allProducts = await productsCollection().find().toArray();
-  res.json(allProducts);
-});
-
-app.get("/products/:id", async (req, res) => {
-  const id = req.params.id;
-  const product = await productsCollection()
-    .find({ _id: new ObjectId(id) })
-    .toArray();
-  res.json(product);
-});
-
-app.post("/products/cart", async (req, res) => {
-  try {
-    const { userId, quantity, productId, productName, productPrice } = req.body;
-
-    const existingProduct = await cartCollection().findOne({
-      userId: new ObjectId(userId),
-      productId: new ObjectId(productId),
-    });
-
-    let cart;
-
-    if (!existingProduct) {
-      cart = await cartCollection().insertOne({
-        userId: new ObjectId(userId),
-        productId: new ObjectId(productId),
-        quantity,
-        productName,
-        productPrice,
-        updatedAt: new Date(),
-      });
-    } else {
-      cart = await cartCollection().updateOne(
-        { userId: new ObjectId(userId), productId: new ObjectId(productId) },
-        { $inc: { quantity: 1 }, $set: { updatedAt: new Date() } },
-      );
-    }
-    res.status(201).json({
-      success: true,
-      message: "Product added to cart successfully",
-      cart,
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
 });
 
 app.get("/cart", async (req, res) => {
@@ -297,6 +249,8 @@ app.get("/orders/:userId", async (req, res) => {
     });
   }
 });
+
+app.use(notFoundHandler)
 
 app.use(globalErrorHandler);
 
