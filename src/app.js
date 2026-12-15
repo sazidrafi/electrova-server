@@ -6,14 +6,15 @@ import { authRoute } from "./modules/auth/auth.route";
 import globalErrorHandler from "./middleware/globalErrorHandler";
 import notFoundHandler from "./utils/notFoundHandler";
 import { productRoute } from "./modules/product/product.route";
+import { categoryRoute } from "./modules/category/category.route";
+import { brandRoute } from "./modules/brand/brand.route";
+import { cartRoute } from "./modules/cart/cart.route";
 
 const app = express();
 app.use(express.json());
 app.use(cors());
 
-const categoriesCollection = collections.categories;
-const brandsCollection = collections.brands;
-const productsCollection = collections.products;
+// const categoriesCollection = collections.categories;
 const cartCollection = collections.cart;
 const couponCollection = collections.coupons;
 const ordersCollection = collections.orders;
@@ -22,30 +23,22 @@ app.use("/api/v1/auth", authRoute);
 
 app.use("/api/v1/products", productRoute);
 
-app.get("/categories", async (req, res) => {
-  const allCategories = await categoriesCollection().find().toArray();
-  res.json(allCategories);
-});
+app.use('/api/v1/categories', categoryRoute);
 
-app.get("/brands", async (req, res) => {
-  const allbrands = await brandsCollection().find().toArray();
-  res.json(allbrands);
-});
+app.use('/api/v1/brands', brandRoute);
 
-app.get("/cart", async (req, res) => {
-  const cartItems = await cartCollection().find().toArray();
-  res.json(cartItems);
-});
+//* /api/v1/cart
+app.use('/api/v1/cart', cartRoute)
 
-app.get("/cart/:id", async (req, res) => {
-  const id = req.params.id;
-  const cartProduct = await cartCollection()
-    .find({ userId: new ObjectId(id) })
-    .toArray();
+// app.get("/cart/:id", async (req, res) => {
+//   const id = req.params.id;
+//   const cartProduct = await cartCollection()
+//     .find({ userId: new ObjectId(id) })
+//     .toArray();
 
-  // console.log(cartProduct);
-  res.json(cartProduct);
-});
+//   // console.log(cartProduct);
+//   res.json(cartProduct);
+// });
 
 app.patch("/cart/:userid/:cartItemId", async (req, res) => {
   try {
@@ -107,35 +100,35 @@ app.patch("/cart/:userid/:cartItemId", async (req, res) => {
   }
 });
 
-app.get("/cart/:id", async (req, res) => {
-  try {
-    const { id } = req.params;
+// app.get("/cart/:id", async (req, res) => {
+//   try {
+//     const { id } = req.params;
 
-    // Validate user ID
-    if (!ObjectId.isValid(id)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid user ID",
-      });
-    }
+//     // Validate user ID
+//     if (!ObjectId.isValid(id)) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "Invalid user ID",
+//       });
+//     }
 
-    const cartProduct = await cartCollection()
-      .find({ userId: new ObjectId(id) })
-      .toArray();
+//     const cartProduct = await cartCollection()
+//       .find({ userId: new ObjectId(id) })
+//       .toArray();
 
-    res.status(200).json({
-      success: true,
-      cart: cartProduct,
-    });
-  } catch (error) {
-    console.error("Error fetching cart:", error);
+//     res.status(200).json({
+//       success: true,
+//       cart: cartProduct,
+//     });
+//   } catch (error) {
+//     console.error("Error fetching cart:", error);
 
-    res.status(500).json({
-      success: false,
-      message: "Failed to fetch cart",
-    });
-  }
-});
+//     res.status(500).json({
+//       success: false,
+//       message: "Failed to fetch cart",
+//     });
+//   }
+// });
 
 app.get("/coupons/verify/:codes", async (req, res) => {
   const { codes } = req.params;
