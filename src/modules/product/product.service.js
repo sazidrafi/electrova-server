@@ -1,19 +1,19 @@
-// modules/product/product.service.js
 import { ObjectId } from "mongodb";
-import { collections } from "../../config/db";
 import { AppError } from "../../utils/AppError";
+import { productRepository } from "./product.repository";
+import { productValidation } from "./product.validation";
 
-const getAllProducts = async () => {
-  return await collections.products().find().toArray();
+const getAllProducts = async (reqbody) => {
+  const allProducts = await productRepository.getAllProducts();
+  return allProducts;
 };
 
 const getProductById = async (id) => {
-  if (!ObjectId.isValid(id)) {
+  const isValidId = productValidation.checkProductId(id);
+  if (!isValidId) {
     throw new AppError("Invalid product id", 400);
   }
-  const product = await collections
-    .products()
-    .findOne({ _id: new ObjectId(id) });
+  const product = await productRepository.getProductById(id);
   if (!product) {
     throw new AppError("Product not found", 404);
   }
@@ -21,28 +21,43 @@ const getProductById = async (id) => {
 };
 
 const addToCart = async (payload) => {
-  const { userId, quantity, productId, productName, productPrice } = payload;
+  const { userId, productId, productName, productPrice } = payload;
+  const quantity = Number(payload.quantity);
+
   const filter = {
     userId: new ObjectId(userId),
     productId: new ObjectId(productId),
   };
 
-  const existingProduct = await collections.cart().findOne(filter);
+  const existingProduct = await productRepository.findProduct(
+    userId,
+    productId,
+  );
 
   if (!existingProduct) {
-    return await collections.cart().insertOne({
-      ...filter,
+    return await productRepository.insertProduct(
+      filter,
       quantity,
       productName,
       productPrice,
-      updatedAt: new Date(),
-    });
+    );
   }
 
-  return await collections.cart().updateOne(filter, {
-    $inc: { quantity: 1 },
-    $set: { updatedAt: new Date() },
-  });
+  return await productRepository.updatedProduct(filter, quantity);
 };
 
-export const productService = { getAllProducts, getProductById, addToCart };
+const getSearchedProduct = async (value) => {
+  const allProducts = await productRepository.getAllProducts();
+  const searchProduct = value.trim().toLowerCase();
+  const filteredProducts = allProducts.filter((product) =>
+    product.title.toLowerCase().includes(searchProduct),
+  );
+  return filteredProducts;
+};
+
+export const productService = {
+  getAllProducts,
+  getProductById,
+  addToCart,
+  getSearchedProduct,
+};

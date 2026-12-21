@@ -20,13 +20,30 @@ const getProductById = async (req, res) => {
 };
 
 const addToCart = async (req, res) => {
-    const cart = await productService.addToCart(req.body);
+  const cart = await productService.addToCart(req.body);
 
-    res.status(201).json({
-      success: true,
-      message: "Product added to cart successfully",
-      cart,
-    });
+  res.status(201).json({
+    success: true,
+    message: "Product added to cart successfully",
+    cart,
+  });
 };
 
-export const productController = { getAllProducts, getProductById, addToCart };
+const getSearchedProduct = async (req, res) => {
+  const searchedProduct = await productService.getSearchedProduct(
+    req.params.value,
+  );
+
+  res.status(200).json({
+    success: true,
+    message: "Product found successfully",
+    data: searchedProduct,
+  });
+};
+
+export const productController = {
+  getAllProducts,
+  getProductById,
+  addToCart,
+  getSearchedProduct,
+};
