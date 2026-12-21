@@ -1,9 +1,7 @@
-import { collections } from "../../config/db";
-
-const brandsCollection = collections.brands;
+import { brandRepository } from "./brand.repository";
 
 const getAllBrands = async () => {
-  const allbrands = await brandsCollection().find().toArray();
+  const allbrands = await brandRepository.getAllBrands();
   return allbrands;
 };
 
